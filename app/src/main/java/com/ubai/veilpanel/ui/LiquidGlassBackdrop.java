@@ -34,12 +34,14 @@ final class LiquidGlassBackdrop {
     Bitmap bitmap(){return bitmap;}
     void watch(View view){cards.add(new Watch(view,false));}
     void watchPersistent(View view){cards.add(new Watch(view,true));}
+    void unwatch(View view){cards.removeIf(watch->watch.view.get()==null||watch.view.get()==view);}
     void resetCards(){cards.removeIf(watch->!watch.persistent);}
     void open(){
-        if("card_blur".equals(blurKey)){if(LiquidGlassOptions.enabled(owner.getContext())||owner.getContext().getSharedPreferences("veil_panel",0).getInt(blurKey,0)<=0)return;}
-        else if(!LiquidGlassOptions.enabled(owner.getContext())&&!"liquid".equals(owner.getContext().getSharedPreferences("veil_panel",0).getString("header_clock_style","plain")))return;
+        if("isle_glass".equals(blurKey)){if(!IsleGlassOptions.enabled(owner.getContext())&&!"prism".equals(owner.getContext().getSharedPreferences("veil_panel",0).getString("header_clock_style","plain")))return;}
+        else if("card_blur".equals(blurKey)){if(IsleGlassOptions.enabled(owner.getContext())||LiquidGlassOptions.enabled(owner.getContext())||owner.getContext().getSharedPreferences("veil_panel",0).getInt(blurKey,0)<=0)return;}
+        else if((IsleGlassOptions.enabled(owner.getContext())||!LiquidGlassOptions.enabled(owner.getContext()))&&!"liquid".equals(owner.getContext().getSharedPreferences("veil_panel",0).getString("header_clock_style","plain")))return;
         if(!listening){owner.getViewTreeObserver().addOnPreDrawListener(preDraw);listening=true;}
-        int request=++generation,blur="card_blur".equals(blurKey)?Math.max(0,Math.min(64,owner.getContext().getSharedPreferences("veil_panel",0).getInt(blurKey,0))):LiquidGlassOptions.get(owner.getContext(),"liquid_blur");
+        int request=++generation,blur="isle_glass".equals(blurKey)?IsleGlassOptions.BLUR:"card_blur".equals(blurKey)?Math.max(0,Math.min(64,owner.getContext().getSharedPreferences("veil_panel",0).getInt(blurKey,0))):LiquidGlassOptions.get(owner.getContext(),"liquid_blur");
         IMAGES.execute(()->{
             Bitmap loaded=null;
             try{loaded=PowerSaverBackdrop.loadAtBlur(owner.getContext(),blur);}catch(RuntimeException|OutOfMemoryError unavailable){}

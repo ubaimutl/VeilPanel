@@ -601,6 +601,8 @@ public class MainActivity extends androidx.appcompat.app.AppCompatActivity {
         addGlassSlider(wallpaper,"Card blur",0,64,"card_blur",0);
         help(wallpaper,"Changes appear when you reopen the panel. Card opacity controls the plain and frosted materials. Liquid Glass has its own tint and blur below. Text contrast adapts to your saved wallpaper.");
         if(com.ubai.veilpanel.image.PowerSaverBackdrop.available(this)&&!com.ubai.veilpanel.image.PowerSaverBackdrop.adjustable(this))help(wallpaper,"This wallpaper came from an older backup. You can add blur, but choose the original image again to remove its existing blur.");
+        addPanelSwitch(wallpaper,"Prism glass cards","isle_glass",false);
+        help(wallpaper,"A fixed glass look with soft blur, refracted edges and a directional highlight. Uses your saved panel wallpaper. Takes priority over the other card materials; turn off to return to your previous look.");
         addPanelSwitch(wallpaper,"Frosted glass cards","reference_glass",false);
         addPanelSwitch(wallpaper,"Experimental glass material","experimental_glass",false);
         addPanelSwitch(wallpaper,"Borders around controls","control_borders",false);
@@ -641,7 +643,8 @@ public class MainActivity extends androidx.appcompat.app.AppCompatActivity {
         addPanelSwitch(header,"Show close button","header_close_visible",true);
         addHeaderChoice(header,"Clock alignment","header_clock_alignment",new String[]{"Start","Centre","End"},new String[]{"start","center","end"},"start");
         addHeaderChoice(header,"Date alignment","header_date_alignment",new String[]{"Start","Centre","End"},new String[]{"start","center","end"},"start");
-        addHeaderChoice(header,"Clock style","header_clock_style",new String[]{"Plain","Sculpted light","Liquid glass"},new String[]{"plain","sculpted","liquid"},"plain");
+        addHeaderChoice(header,"Clock style","header_clock_style",new String[]{"Plain","Sculpted light","Liquid glass","Prism glass"},new String[]{"plain","sculpted","liquid","prism"},"plain");
+        addGlassSlider(header,"Prism clock brightness (%)",0,100,"prism_clock_brightness",35);
         addOption(header,"clock_size");
         addGlassSlider(header,"Clock font weight",100,900,"header_clock_weight",500);
         addGlassSlider(header,"Clock digit spacing",0,100,"header_clock_spacing",25);
@@ -655,7 +658,7 @@ public class MainActivity extends androidx.appcompat.app.AppCompatActivity {
         addGlassSlider(header,"Clock glass edge light (%)",0,100,"clock_glass_highlight",70);
         addGlassSlider(header,"Clock glass refraction",0,20,"clock_glass_refraction",8);
         addGlassSlider(header,"Clock glass bevel width",1,8,"clock_glass_bevel",3);
-        help(header,"Liquid glass samples the saved panel wallpaper inside the digits. It works independently of glass cards and uses their Glass blur setting. Larger clock sizes show the edge light more clearly. Without a saved wallpaper or shader support, shaded lettering is used.");
+        help(header,"Prism glass is a separate clock style and works even with Prism cards off. Use Prism clock brightness to lighten its digits. The Clock glass frost, edge light, refraction and bevel controls apply to Liquid glass only. Liquid glass samples the saved panel wallpaper inside the digits. It works independently of glass cards and uses their Glass blur setting. Larger clock sizes show the edge light more clearly. Without a saved wallpaper or shader support, shaded lettering is used.");
         help(header,"For a large shaded clock, choose Sculpted light, centre the clock and increase its size. Hidden controls remain available from the app; the dismiss handle still closes the panel.");
 
         LinearLayout type=section(root,"typography","Typography & icons","Fonts, text sizes and notification icons",false);
@@ -677,8 +680,8 @@ public class MainActivity extends androidx.appcompat.app.AppCompatActivity {
         addGlassSlider(bottom,"Button size",48,72,"bottom_action_size",56);
         addGlassSlider(bottom,"Distance from sides",24,64,"bottom_action_side",32);
         addGlassSlider(bottom,"Distance from bottom",0,220,"bottom_action_bottom",48);
-        addPanelSwitch(bottom,"Fade notifications behind buttons","bottom_actions_fade",false);
-        help(bottom,"Gently fade scrolling notifications before they reach the buttons. The wallpaper and buttons stay clear. Turn off for the normal scrolling view.");
+        addPanelSwitch(bottom,"Stack notifications above buttons","bottom_actions_fade",false);
+        help(bottom,"Cards keep their shape while shrinking and moving behind one another above the buttons as you scroll. Scroll back to unfold them. Turn off for the normal scrolling view.");
         help(bottom,"Zero places the buttons at the bottom edge; 48 is the default. The dismiss handle keeps a separate grab area between the buttons. Changes apply when you reopen the panel.");
         flashlightAccess=action(bottom,"Allow flashlight access",this::requestFlashlightAccess);refreshFlashlightAccess();
         help(bottom,"Only the flashlight needs camera permission. Veil uses the flash without opening a camera or taking photos. The Camera action opens your phone’s camera app.");

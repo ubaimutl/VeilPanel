@@ -10,7 +10,7 @@ public final class BottomActionOptions {
  public static int size(Context c){return number(c,"bottom_action_size",56,48,72);}
  public static int side(Context c){return number(c,"bottom_action_side",32,24,64);}
  public static int bottom(Context c){return number(c,"bottom_action_bottom",48,0,220);}
- public static boolean fade(Context c){return c.getSharedPreferences("veil_panel",0).getBoolean("bottom_actions_fade",false);}
+ public static boolean stack(Context c){return c.getSharedPreferences("veil_panel",0).getBoolean("bottom_actions_fade",false);}
  public static int sidePixels(Context c,int width){
   float density=c.getResources().getDisplayMetrics().density;
   return Math.min(Math.round(side(c)*density),Math.max(0,(width-Math.round((size(c)*2+64)*density))/2));

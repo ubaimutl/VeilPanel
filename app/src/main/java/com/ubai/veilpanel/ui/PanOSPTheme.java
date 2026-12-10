@@ -164,6 +164,7 @@ public final class PanOSPTheme {
     }
 
     public static int notificationPrimaryText(Context context) {
+        if(IsleGlassOptions.enabled(context))return 0xfff5f5f5;
         return readableColor(
                 prefs(context).getThemePrimaryTextColor(),
                 GlassContrast.textBackground(context),
@@ -172,6 +173,7 @@ public final class PanOSPTheme {
     }
 
     public static int notificationSecondaryText(Context context) {
+        if(IsleGlassOptions.enabled(context))return 0xffdedede;
         return readableColor(
                 prefs(context).getThemeSecondaryTextColor(),
                 GlassContrast.textBackground(context),

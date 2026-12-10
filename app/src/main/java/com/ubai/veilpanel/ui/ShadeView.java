@@ -50,6 +50,7 @@ public final class ShadeView extends LinearLayout {
     private final Runnable requestClose;
     private final LiquidGlassBackdrop liquidBackdrop;
     private final LiquidGlassBackdrop cardBackdrop;
+    private final LiquidGlassBackdrop isleBackdrop;
     private final SettingsLauncher settingsLauncher;
     private final NotificationRepository notificationRepository;
     private final SystemFeedbackRepository feedbackRepository;
@@ -86,6 +87,7 @@ public final class ShadeView extends LinearLayout {
         super(context);
         liquidBackdrop=new LiquidGlassBackdrop(this);
         cardBackdrop=new LiquidGlassBackdrop(this,"card_blur");
+        isleBackdrop=new LiquidGlassBackdrop(this,"isle_glass");
 
         this.requestClose = requestClose;
         settingsLauncher = new SettingsLauncher(context, requestClose);
@@ -103,7 +105,7 @@ public final class ShadeView extends LinearLayout {
 
 
     public void onShown() {
-        liquidBackdrop.open();cardBackdrop.open();
+        liquidBackdrop.open();cardBackdrop.open();isleBackdrop.open();
         com.ubai.veilpanel.notifications.PanOSPNotificationListener.reconnectIfNeeded(getContext());
         notificationRepository.addListener(notificationListener);
         notificationRepository.requestRefresh();
@@ -114,7 +116,7 @@ public final class ShadeView extends LinearLayout {
     }
 
     public void onHidden() {
-        liquidBackdrop.close();cardBackdrop.close();
+        liquidBackdrop.close();cardBackdrop.close();isleBackdrop.close();
         notificationRepository.removeListener(notificationListener);
         feedbackRepository.removeListener(feedbackListener);
 
@@ -171,12 +173,7 @@ public final class ShadeView extends LinearLayout {
         addSystemFeedback();
         addNotifications();
         PanelStyle.apply(this);
-        if(dateView!=null){
-            int dateWeight=Math.max(100,Math.min(900,getContext().getSharedPreferences("veil_panel",0).getInt("header_date_weight",400)));
-            dateView.setTypeface(Typeface.create(PanelStyle.font(getContext()),dateWeight,false));
-            dateView.setFontVariationSettings("'wght' "+dateWeight);
-        }
-        if(clockView!=null)clockView.setFontVariationSettings("'wght' "+Math.max(100,Math.min(900,getContext().getSharedPreferences("veil_panel",0).getInt("header_clock_weight",500))));
+
     }
 
     private void loadPanelBackgroundBitmapAsync(
@@ -307,7 +304,8 @@ public final class ShadeView extends LinearLayout {
         ImageButton close=iconButton(R.drawable.ic_panel_close,"Close notifications",requestClose);close.setVisibility(showClose?VISIBLE:GONE);buttons.addView(close,new LinearLayout.LayoutParams(dp(44),dp(44)));
         top.addView(buttons,new FrameLayout.LayoutParams(-2,dp(48),Gravity.END|Gravity.CENTER_VERTICAL));
         top.setVisibility(showDate||showSettings||showClose?VISIBLE:GONE);addView(top,new LinearLayout.LayoutParams(-1,-2));
-        clockView=new SculptedClockView(getContext(),prefs.getString("header_clock_style","plain"),liquidBackdrop);
+        String clockStyle=prefs.getString("header_clock_style","plain");
+        clockView=new SculptedClockView(getContext(),clockStyle,"prism".equals(clockStyle)?isleBackdrop:liquidBackdrop);
         clockView.setTag("panel_clock");clockView.setTextSize(appearance("clock_size"));clockView.setTextColor(PanOSPTheme.primaryText(getContext()));
         clockView.setTypeface(Typeface.create(PanelStyle.font(getContext()),Math.max(100,Math.min(900,prefs.getInt("header_clock_weight",500))),false));
         clockView.setGravity(headerGravity("header_clock_alignment"));clockView.setMaxLines(1);
@@ -362,9 +360,19 @@ public final class ShadeView extends LinearLayout {
     }
 
     private void addNotifications() {
-        notificationsContainer=new LinearLayout(getContext());notificationsContainer.setOrientation(VERTICAL);
+        notificationsContainer=new NotificationStackLayout(getContext());
         notificationsContainer.setClipChildren(false);notificationsContainer.setClipToPadding(false);
         addView(notificationsContainer,new LinearLayout.LayoutParams(-1,-2));
+    }
+
+    LiquidGlassBackdrop prismBackdrop(){return isleBackdrop;}
+
+    LiquidGlassBackdrop bottomActionBackdrop(){
+        return IsleGlassOptions.enabled(getContext()) ? isleBackdrop : liquidBackdrop;
+    }
+
+    void setBottomStack(View viewport,int clearHeight,int depth){
+        ((NotificationStackLayout)notificationsContainer).setBottomStack(viewport,clearHeight,depth);
     }
 
     // =========================================================================
@@ -519,7 +527,7 @@ public final class ShadeView extends LinearLayout {
         }
 
         notificationsContainer.removeAllViews();
-        liquidBackdrop.resetCards();cardBackdrop.resetCards();
+        liquidBackdrop.resetCards();cardBackdrop.resetCards();isleBackdrop.resetCards();
 
         List<NotificationEntry> snapshot = notificationRepository.snapshot();
         Set<String> activeKeys = new HashSet<>();
@@ -602,16 +610,17 @@ public final class ShadeView extends LinearLayout {
         @Override public void draw(android.graphics.Canvas canvas){int saved=canvas.save();canvas.clipOutPath(covered);super.draw(canvas);canvas.restoreToCount(saved);}
     }
 
+    private static final class CollapsedStack extends FrameLayout implements NotificationStackLayout.Card {
+        CollapsedStack(Context context){super(context);}
+    }
+
     private void addCollapsedStack(String key, List<NotificationEntry> group) {
-        FrameLayout stack = new FrameLayout(getContext());stack.setTransitionName("stack:"+key);
+        CollapsedStack stack = new CollapsedStack(getContext());stack.setTransitionName("stack:"+key);
         stack.setContentDescription(group.get(0).getApplicationLabel()+", "+group.size()+" notifications. Expand group");
         final int backLayers=Math.min(2,group.size()-1);
         for (int layer=backLayers;layer>=1;layer--) {
             View back = new StackLayerView(getContext());
-            back.setBackground(NotificationCardSurface.create(getContext()));
-            if(LiquidGlassOptions.enabled(getContext())){
-                back.setBackground(new LiquidGlassDrawable(getContext(),back,liquidBackdrop,dp(appearance("card_radius"))));liquidBackdrop.watch(back);
-            }else applyCardBlur(back);
+            applyCardMaterial(back);
             FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,dp(appearance("card_height")));
             bp.setMargins(dp(layer*8),dp(layer*6),dp(layer*8),0); stack.addView(back,bp);
         }
@@ -647,6 +656,16 @@ public final class ShadeView extends LinearLayout {
         for(NotificationEntry e:group) notificationsContainer.addView(buildNotificationView(e));
     }
 
+    private void applyCardMaterial(View card){
+        if(IsleGlassOptions.enabled(getContext())){
+            card.setBackground(new IsleGlassDrawable(getContext(),card,isleBackdrop));isleBackdrop.watch(card);
+        }else{
+            card.setBackground(NotificationCardSurface.create(getContext()));
+            if(LiquidGlassOptions.enabled(getContext())){
+                card.setBackground(new LiquidGlassDrawable(getContext(),card,liquidBackdrop,dp(appearance("card_radius"))));liquidBackdrop.watch(card);
+            }else applyCardBlur(card);
+        }
+    }
     private void applyCardBlur(View card){
         if(getContext().getSharedPreferences("veil_panel",0).getInt("card_blur",0)>0){
             card.setBackground(new CardBlurDrawable(getContext(),card,cardBackdrop,card.getBackground()));cardBackdrop.watch(card);
@@ -660,8 +679,7 @@ public final class ShadeView extends LinearLayout {
     private LinearLayout buildNotificationView(NotificationEntry entry,int count,Runnable openGroup) {
         NotificationCard card=new NotificationCard(getContext());card.setTransitionName("notification:"+entry.getKey());card.setOrientation(HORIZONTAL);card.setGravity(Gravity.TOP);
         int pad=dp(appearance("card_padding"));card.setPadding(pad,pad,pad,pad);card.setMinimumHeight(dp(appearance("card_height")));
-        card.setBackground(NotificationCardSurface.create(getContext()));
-        if(LiquidGlassOptions.enabled(getContext())){card.setBackground(new LiquidGlassDrawable(getContext(),card,liquidBackdrop,dp(appearance("card_radius"))));liquidBackdrop.watch(card);}else applyCardBlur(card);
+        applyCardMaterial(card);
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(cardWidth(),-2);cp.gravity=Gravity.CENTER_HORIZONTAL;cp.bottomMargin=dp(appearance("card_gap"));card.setLayoutParams(cp);
         android.widget.ImageView icon=new android.widget.ImageView(getContext());icon.setImageDrawable(entry.icon(getContext()));icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         icon.setClipToOutline(true);icon.setOutlineProvider(new ViewOutlineProvider(){public void getOutline(View v,android.graphics.Outline outline){outline.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(appearance("icon_corner")));}});
@@ -773,7 +791,7 @@ public final class ShadeView extends LinearLayout {
         CappedRemotePreview(Context context){super(context);setClipChildren(true);}
         @Override protected void onMeasure(int width,int height){super.onMeasure(width,View.MeasureSpec.makeMeasureSpec(dp(240),View.MeasureSpec.AT_MOST));}
     }
-    private final class NotificationCard extends LinearLayout {
+    private final class NotificationCard extends LinearLayout implements NotificationStackLayout.Card {
         private boolean interceptChildSwipes;
         private boolean longPressConsumed;
         @Override public boolean dispatchTouchEvent(MotionEvent event){

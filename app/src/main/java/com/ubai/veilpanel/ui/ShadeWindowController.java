@@ -287,8 +287,8 @@ public final class ShadeWindowController {
    root.setClipBounds(new android.graphics.Rect(0,statusHeight,width(),curtainHeight()));
   }
   content.setPadding(content.getPaddingLeft(),content.getPaddingTop(),content.getPaddingRight(),content.getPaddingBottom()+dp(88));addDismissHandle();
-  bottomActions=BottomPanelActions.create(service,this::animateClose,curtainHeight(),statusHeight);
-  if(bottomActions!=null){root.addView(bottomActions,bottomActions.placement());if(com.ubai.veilpanel.config.BottomActionOptions.fade(service))viewport.setBottomFade(dp(com.ubai.veilpanel.config.BottomActionOptions.bottom(service)+com.ubai.veilpanel.config.BottomActionOptions.size(service)),dp(64));content.setPadding(content.getPaddingLeft(),content.getPaddingTop(),content.getPaddingRight(),content.getPaddingBottom()+Math.max(0,bottomActions.reservedBottom()-dp(88)));}
+  bottomActions=BottomPanelActions.create(service,this::animateClose,curtainHeight(),statusHeight,content.bottomActionBackdrop());
+  if(bottomActions!=null){root.addView(bottomActions,bottomActions.placement());if(com.ubai.veilpanel.config.BottomActionOptions.stack(service)){int clear=dp(com.ubai.veilpanel.config.BottomActionOptions.bottom(service)+com.ubai.veilpanel.config.BottomActionOptions.size(service));viewport.setBottomStack(clear);content.setBottomStack(viewport,clear,dp(72));}content.setPadding(content.getPaddingLeft(),content.getPaddingTop(),content.getPaddingRight(),content.getPaddingBottom()+Math.max(0,bottomActions.reservedBottom()-dp(88)));}
   content.onShown();root.setFocusableInTouchMode(true);root.requestFocus();scroll.setAlpha(1f);
   // Material position listeners run before recording the shared content.
   if(beneathStatus)backdrop.mirrorStatusContent(viewport,statusHeight);
@@ -310,7 +310,7 @@ public final class ShadeWindowController {
    @Override protected void dispatchDraw(android.graphics.Canvas canvas){
     if(statusRecoveryCovered&&backdrop!=null){
      int save=canvas.save();canvas.clipRect(0,0,getWidth(),statusHeight);
-     backdrop.drawStatusCover(canvas,width(),curtainHeight());canvas.restoreToCount(save);
+     backdrop.drawStatusCover(canvas,width());canvas.restoreToCount(save);
     }
     super.dispatchDraw(canvas);
    }

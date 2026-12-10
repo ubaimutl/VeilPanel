@@ -4,11 +4,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RecordingCanvas;
 import android.graphics.RenderNode;
-import android.graphics.Paint;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffXfermode;
 import android.view.MotionEvent;
 import android.widget.FrameLayout;
 
@@ -16,30 +11,19 @@ import android.widget.FrameLayout;
 final class PanelContentViewport extends FrameLayout {
     private RenderNode frame;
     private boolean shared;
-    private int bottomClear,fadeDistance,fadeStart,fadeEnd;
-    private final Paint mask=new Paint();
+    private int bottomClear;
 
     PanelContentViewport(Context context){super(context);}
 
-    void setBottomFade(int clearHeight,int fadeHeight){
-        bottomClear=Math.max(0,clearHeight);fadeDistance=Math.max(0,fadeHeight);updateMask();invalidate();
-    }
-    private void updateMask(){
-        fadeEnd=Math.max(0,getHeight()-bottomClear);fadeStart=Math.max(0,fadeEnd-fadeDistance);
-        mask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-        mask.setShader(new LinearGradient(0,fadeStart,0,Math.max(fadeStart+1,fadeEnd),0xffffffff,0x00ffffff,Shader.TileMode.CLAMP));
-    }
-    @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);if(fadeDistance>0)updateMask();}
+    void setBottomStack(int clearHeight){bottomClear=Math.max(0,clearHeight);invalidate();}
     private void drawContent(Canvas canvas){
-        if(fadeDistance==0||bottomClear==0){super.dispatchDraw(canvas);return;}
-        int layer=canvas.saveLayer(0,0,getWidth(),getHeight(),null);
-        super.dispatchDraw(canvas);
-        canvas.drawRect(0,fadeStart,getWidth(),getHeight(),mask);
-        canvas.restoreToCount(layer);
+        if(bottomClear==0){super.dispatchDraw(canvas);return;}
+        int saved=canvas.save();canvas.clipRect(0,0,getWidth(),Math.max(0,getHeight()-bottomClear));
+        super.dispatchDraw(canvas);canvas.restoreToCount(saved);
     }
     @Override public boolean dispatchTouchEvent(MotionEvent event){
-        // Fully faded notification actions must not remain invisible tap targets.
-        if(fadeDistance>0&&bottomClear>0&&event.getActionMasked()==MotionEvent.ACTION_DOWN&&event.getY()>=fadeEnd)return false;
+        // The empty shortcut area must not retain invisible notification tap targets.
+        if(bottomClear>0&&event.getActionMasked()==MotionEvent.ACTION_DOWN&&event.getY()>=getHeight()-bottomClear)return false;
         return super.dispatchTouchEvent(event);
     }
 

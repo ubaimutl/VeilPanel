@@ -1,0 +1,24 @@
+Isle glass shader adaptation
+
+Original project: Isle, https://github.com/zickrian/isle
+Copyright (C) 2026 zickrian
+License: GPL-3.0-or-later; full GPL version 3 text is included in LICENSE.txt.
+Reference revision: d1c2f1bb61ba4353550fea08724b7d35716d1f9d
+Original gnome-extension/src/glass.js SHA-256: d400802253c860c88d5bfe8d92fab44e432287059d98e437221c5070d4dfb332
+
+The supplied Graphite Isle Glass adaptation for Dash to Dock provided the
+rounded top corners, clear-glass parameters, fill tint and inner hairline.
+Reference glass.js SHA-256: 00824645b981440c597c922df9ea43ce19abd9231f3ea059fccce86043793082
+
+Veil Panel modifications, 2026:
+- Ported GLSL tone mapping, chromatic edge lens, inward normals, glow and
+  directional rim to Android AGSL in res/raw/isle_glass.agsl.
+- Adapted geometry to rounded notification cards and Android density.
+- Uses the selected wallpaper, blurred once on a shared image worker, rather
+  than GNOME compositor copies of other windows. Text/icons are not sampled.
+- Adapted the tone and directional light to cached clock glyphs for the
+  independent Prism clock style in LiquidClockMaterial.java.
+- Fixed clear-glass look behind one opt-in toggle, with a neutral fallback
+  when a selected wallpaper or hardware shader is unavailable.
+
+The adapter is distributed with Veil Panel under GPL-3.0-or-later.

@@ -63,7 +63,9 @@ public final class PanelBackdropWindow {
  public void addPopupCover(FrameLayout root,int statusHeight){
   if(!PowerSaverBackdrop.available(context))return;
   cover=new ImageView(root.getContext());cover.setScaleType(ImageView.ScaleType.CENTER_CROP);cover.setBackgroundColor(PanOSPTheme.notificationBackground(context));cover.setVisibility(View.VISIBLE);
-  FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(-1,-1);root.addView(cover,layout);
+  // The trusted cover stops at the panel frame, above the gesture inset.
+  // Size the image as if it extended to the full backdrop so the crop matches.
+  FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(-1,backdropHeight());root.addView(cover,layout);
   cover.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->v.setClipBounds(new android.graphics.Rect(0,PanelSystemBars.visible(context)?statusHeight:0,r-l,b-t)));
   IMAGES.execute(()->{android.graphics.Bitmap bitmap=PowerSaverBackdrop.loadAtBlur(context,context.getSharedPreferences("veil_panel",0).getInt("blur",24));context.getMainExecutor().execute(()->{if(view!=null&&cover!=null&&bitmap!=null){cover.setImageBitmap(bitmap);cover.setColorFilter(GlassContrast.wallpaperScrim(context,bitmap)<<24,android.graphics.PorterDuff.Mode.SRC_ATOP);cover.setVisibility(View.VISIBLE);}});});
  }
@@ -82,16 +84,20 @@ public final class PanelBackdropWindow {
  }
  /** Paint the same saved wallpaper crop into the stationary recovery guard.
   * No screenshot, extra decode, or per-frame bitmap allocation is needed. */
- public void drawStatusCover(android.graphics.Canvas canvas,int width,int height){
+ public void drawStatusCover(android.graphics.Canvas canvas,int width){
   canvas.drawColor(PanOSPTheme.notificationBackground(context));
   android.graphics.drawable.Drawable drawable=cover!=null?cover.getDrawable():null;
   if(!(drawable instanceof android.graphics.drawable.BitmapDrawable))return;
   android.graphics.Bitmap bitmap=((android.graphics.drawable.BitmapDrawable)drawable).getBitmap();
-  float scale=Math.max((float)width/bitmap.getWidth(),(float)height/bitmap.getHeight());
-  float left=(width-bitmap.getWidth()*scale)/2,top=(height-bitmap.getHeight()*scale)/2;
+  int wallpaperHeight=backdropHeight();
+  float scale=Math.max((float)width/bitmap.getWidth(),(float)wallpaperHeight/bitmap.getHeight());
+  float left=(width-bitmap.getWidth()*scale)/2,top=(wallpaperHeight-bitmap.getHeight()*scale)/2;
   android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
   canvas.drawBitmap(bitmap,null,new android.graphics.RectF(left,top,left+bitmap.getWidth()*scale,top+bitmap.getHeight()*scale),paint);
   canvas.drawColor(scrimAlpha<<24);
+ }
+ private int backdropHeight(){
+  return view!=null&&view.getHeight()>0?view.getHeight():manager.getCurrentWindowMetrics().getBounds().height();
  }
  public void setCurtainOffset(float offset){if(statusContent!=null)statusContent.setCurtainOffset(offset);if(view!=null)view.setTranslationY(offset);}
 }

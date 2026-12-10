@@ -34,6 +34,7 @@ public final class SettingDescriptions {
    case "header_clock_bottom_space":return "Space below the clock. Negative values pull notifications closer.";
    case "header_date_size":return "Text size for the date and battery line.";
    case "header_date_weight":return "Higher values make the date text heavier.";
+   case "prism_clock_brightness":return "Lighten the Prism clock digits while keeping the glass edge. Zero keeps the original dark look; higher values help over dark wallpapers. Cards and buttons are unchanged.";
    case "clock_glass_frost":return "Frost inside the liquid glass clock digits.";
    case "clock_glass_highlight":return "Brightness of the clock's glass edge.";
    case "clock_glass_refraction":return "Wallpaper distortion inside the clock digits.";

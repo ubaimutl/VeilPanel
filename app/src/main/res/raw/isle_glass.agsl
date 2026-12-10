@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 zickrian
+// Android adaptation (C) 2026 Veil Panel contributors.
+// Isle glass.js and the Graphite Isle Glass dock adaptation: clear glass look.
+// See assets/third_party/isle/NOTICE.txt for provenance and modifications.
+uniform shader wallpaper;
+uniform float2 size;
+uniform float radius;
+uniform float density;
+
+float inner(float2 p) {
+    float r = min(radius, min(size.x, size.y) * 0.5);
+    float2 q = abs(p - size * 0.5) - (size * 0.5 - r);
+    return -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r);
+}
+float2 inward(float2 p) {
+    float2 delta = float2(inner(p + float2(density, 0.0)) - inner(p - float2(density, 0.0)),
+        inner(p + float2(0.0, density)) - inner(p - float2(0.0, density)));
+    return normalize(delta + float2(0.00001));
+}
+half4 main(float2 p) {
+    float e = inner(p);
+    float body = clamp(e + 0.5, 0.0, 1.0);
+    if (body <= 0.0) return half4(0.0);
+    float2 n = inward(p);
+    float2 shift = n * (26.0 * density) * pow(max(0.0, 1.0 - e / (24.0 * density)), 2.0);
+    if (e >= 24.0 * density) shift = float2(0.0);
+    half4 bent = wallpaper.eval(p + shift);
+    float3 rgb = float3(wallpaper.eval(p + shift * 1.7).r, bent.g, wallpaper.eval(p + shift * 0.3).b);
+    float luma = dot(rgb, float3(0.2126, 0.7152, 0.0722));
+    rgb = float3(0.03 + 0.64 * max(luma, 0.0) * (1.0 - 0.52 * smoothstep(0.22, 1.0, luma)))
+        + (rgb - luma) * 0.64 * 1.05;
+    float y = clamp(p.y / max(size.y, 1.0), 0.0, 1.0);
+    rgb += 0.03 * (1.0 - y);
+    rgb += 0.05 * exp(-max(e, 0.0) / (4.0 * density)) * (0.3 + 0.7 * y);
+    float rimWidth = 1.1 * density;
+    if (e >= 0.0 && e < rimWidth * 8.0) {
+        float2 light = normalize(float2(-1.0, -1.25));
+        float lit = pow(max(dot(-n, light), 0.0), 1.6)
+            + 0.6 * pow(max(dot(-n, -light), 0.0), 1.6);
+        rgb += 0.5 * (0.22 + lit) * (exp(-e / rimWidth) + 0.3 * exp(-e / (rimWidth * 3.5)));
+    }
+    rgb = mix(clamp(rgb, 0.0, 1.0), float3(0.03, 0.04, 0.05), 0.22);
+    // One physical-pixel inner hairline, as in the dock's glass overlay.
+    float hairline = max(0.0, min(e + 0.5, 1.0) - max(e - 0.5, 0.0));
+    rgb = mix(rgb, float3(1.0), mix(0.16, 0.10, y) * hairline);
+    return half4(half3(clamp(rgb, 0.0, 1.0)) * half(body), half(body));
+}

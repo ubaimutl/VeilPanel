@@ -17,7 +17,7 @@ public final class SculptedClockView extends TextView {
     public SculptedClockView(Context context,boolean sculpted){this(context,sculpted?"sculpted":"plain",null);}
     SculptedClockView(Context context,String style,LiquidGlassBackdrop backdrop){
         super(context);sculpted=!"plain".equals(style);
-        liquid="liquid".equals(style)&&backdrop!=null?new LiquidClockMaterial(this,backdrop):null;
+        liquid=("liquid".equals(style)||"prism".equals(style))&&backdrop!=null?new LiquidClockMaterial(this,backdrop,"prism".equals(style)):null;
         if(liquid!=null)backdrop.watchPersistent(this);
     }
     @Override protected void onDraw(Canvas canvas){

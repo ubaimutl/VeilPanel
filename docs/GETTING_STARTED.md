@@ -28,6 +28,10 @@ With Liquid Glass off, **Card opacity** adjusts the card tint from clear to soli
 
 If an app or video pauses when you open the panel, check that you have chosen a panel wallpaper and allowed **Display over other apps**.
 
+**Prism glass cards** in **Wallpaper & glass** adds a fixed blurred-glass look with refracted edges and directional highlights. It uses your saved panel wallpaper, also styles the bottom shortcut buttons, and takes priority over the other card materials. Switch it off to return to your previous card style.
+
+For a Prism clock independently of your cards, choose **Clock & header → Clock style → Prism glass**. Use **Prism clock brightness** to lighten the digits over a dark wallpaper; zero restores the original dark look. The clock and date have separate font-weight sliders.
+
 ## Open, read and close
 
 - Pull down from the left side of the top edge to open Veil.
@@ -44,11 +48,11 @@ You can also enable **Swipe up again at the end to close**. Scroll to the bottom
 
 You can also add Veil’s **Open notifications** shortcut through a launcher that supports app shortcuts.
 
-Under **Bottom actions**, enable the optional shortcuts and choose Flashlight, Camera, Veil settings, Close panel or None for either side. Lower **Distance from bottom** to move them closer to the edge: zero is the edge and 48 is the default. The dismiss handle keeps its own area between them. Enable **Fade notifications behind buttons** to make scrolling cards disappear gently before reaching the buttons. The flashlight asks for camera permission only when you choose to allow it; it does not take photos.
+Under **Bottom actions**, enable the optional shortcuts and choose Flashlight, Camera, Veil settings, Close panel or None for either side. Lower **Distance from bottom** to move them closer to the edge: zero is the edge and 48 is the default. The dismiss handle keeps its own area between them. The shortcuts share the card material when Liquid Glass or Prism is active. Enable **Stack notifications above buttons** to let cards scale down without bending into a shallow stack above the shortcuts. Scrolling back unfolds them. The flashlight asks for camera permission only when you choose to allow it; it does not take photos.
 
 ## Find a look you like
 
-Open **Presets** and try Minimal, Frosted, Glass, Readable, Demo, Orbit, Editorial, Slate, Air or Nocturne. Presets are arranged in a grid. **Undo last theme** stays at the bottom while you browse and restores the look you had immediately before your most recent preset. It remembers one change, so save a backup if you want to keep several setups.
+Open **Presets** and try Demo, Minimal, Frosted, Glass, Readable, Orbit, Editorial, Slate, Air or Nocturne. Presets are arranged in a grid. **Undo last theme** stays at the bottom while you browse and restores the look you had immediately before your most recent preset. It remembers one change, so save a backup if you want to keep several setups.
 
 Then explore the settings:
 

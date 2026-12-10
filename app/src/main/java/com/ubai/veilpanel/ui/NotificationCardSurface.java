@@ -18,6 +18,7 @@ public final class NotificationCardSurface {
  }
  public static Drawable opaque(Context context){return create(context,100);}
  private static Drawable create(Context context,int opacity){
+  if(IsleGlassOptions.enabled(context))return new IsleGlassDrawable(context,null,null);
   float radius=radius(context);var prefs=context.getSharedPreferences("veil_panel",0);
   // The lens uses this same frosted fallback when its wallpaper backdrop is unavailable.
   if(prefs.getBoolean("reference_glass",false)||LiquidGlassOptions.enabled(context))return new ReferenceGlassDrawable(context,radius,opacity);
